@@ -3,6 +3,7 @@ package net.yiran.tetrajs.items;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.ImmutableList;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class BaseModularItem extends ItemModularHandheld implements ITetraJSItem {
+    @Nullable public ResourceLocation emptyModel;
     public GuiModuleOffsets majorOffsets;
     public GuiModuleOffsets minorOffsets;
     public String[] synergiesPath;
@@ -91,6 +93,20 @@ public class BaseModularItem extends ItemModularHandheld implements ITetraJSItem
     @Override
     public String[] getSynergiesPath() {
         return synergiesPath;
+    }
+
+    public boolean useEmptyModel(ItemStack stack) {
+        if (emptyModel == null) return false;
+        var tag = stack.getTag();
+        if (tag == null) return true;
+        for (String key : majorModuleKeys) if (tag.contains(key)) return false;
+        for (String key : minorModuleKeys) if (tag.contains(key)) return false;
+        return true;
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return useEmptyModel(stack) ? Component.translatable(getDescriptionId(stack)) : super.getName(stack);
     }
 
     @OnlyIn(Dist.CLIENT)

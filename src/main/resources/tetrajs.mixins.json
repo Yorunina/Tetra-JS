@@ -38,6 +38,7 @@
     "tetrawear.StealthSystemMixin"
   ],
   "client": [
+    "GuiTweakControlsMixin",
     "ThrownModularItemRendererMixin",
     "ConfigSchematicDescriptionMixin",
     "ModuleRequirementMixin"

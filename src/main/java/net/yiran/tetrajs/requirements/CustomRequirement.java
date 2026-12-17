@@ -23,10 +23,20 @@ public class CustomRequirement implements CraftingRequirement, CraftingEffectCon
     public static CustomCEFunction CE_DEFAULT = cxt -> true;
     public static Map<String, CustomFunction> Functions = new HashMap<>();
     public static Map<String, CustomCEFunction> CEFunctions = new HashMap<>();
+    private static final Map<String, CustomMaterialFunction> materialFunctions = new HashMap<>();
     public String key;
 
     public static void register(String key, CustomFunction cxt) {
         Functions.put(key, cxt);
+    }
+
+    public static void registerMaterial(String key, CustomMaterialFunction function) {
+        materialFunctions.put(key, function);
+    }
+
+    public static boolean testMaterial(String key, ItemStack targetStack, ItemStack materialStack) {
+        CustomMaterialFunction function = materialFunctions.get(key);
+        return function == null || function.test(targetStack, materialStack);
     }
 
     public static class Condition {
@@ -54,6 +64,11 @@ public class CustomRequirement implements CraftingRequirement, CraftingEffectCon
     @FunctionalInterface
     public interface CustomFunction {
         boolean test(CraftingContext craftingContext);
+    }
+
+    @FunctionalInterface
+    public interface CustomMaterialFunction {
+        boolean test(ItemStack targetStack, ItemStack materialStack);
     }
 
     @FunctionalInterface

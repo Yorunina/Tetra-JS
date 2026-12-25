@@ -4,6 +4,7 @@ import dev.latvian.mods.kubejs.typings.Info;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import javax.annotation.Nullable;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -36,6 +37,17 @@ public class TetraJSUtils {
     @Info("检测一个物品是否为tetra工具")
     public boolean isModularItem(Item item) {
         return item instanceof IModularItem;
+    }
+
+    @Info("根据 Tetra 替换表或已有模块化物品创建工具模板，不修改原物品")
+    public TetraToolBuilder tool(ItemStack source) {
+        return new TetraToolBuilder(source);
+    }
+
+    @Nullable
+    @Info("创建带指定零级改进的工具，自动选择兼容主模块，失败返回 null")
+    public ItemStack createTool(ItemStack source, String improvement) {
+        return tool(source).improve(improvement).build();
     }
 
     @Info("获取改进等级,不存在则返回-1")

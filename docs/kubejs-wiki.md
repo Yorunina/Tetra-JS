@@ -272,6 +272,23 @@ TetraWear 相关事件见 [TetraWear](#tetrawear)。
 
 ### TetraJSUtils
 
+在服务端数据加载后，用原版物品 ID（需要有 Tetra 替换规则）或已组装的模块化物品创建新工具。传的是改进 key，不是效果 ID。以 RibCage 的「一刀一世」为例：
+
+```js
+let sword = TetraJSUtils.createTool('minecraft:iron_sword', 'one_turn_one_kill')
+
+let recipe = TetraJSUtils.tool('minecraft:iron_sword')
+    .improve('one_turn_one_kill')
+    .remainingDurability(4)
+let first = recipe.build()
+let second = recipe.build()
+```
+
+- `createTool(source, key)` 等价于 `tool(source).improve(key).build()`。不修改或扣除原物品；每次 `build()` 返回一件带独立标识的工具，失败返回 `null`。
+- `improve(key, level)` 默认等级为 0，按工具的主模块顺序选择第一个兼容槽。需要固定槽位时用 `improveAt('sword/blade', key, 0)`。可连续添加多个改进。没有对应替换、没有主模块、槽位或等级不匹配、改进冲突导致丢失时均不产出。
+- `remainingDurability(n)` 在改进应用后按最终耐久上限计算。超过上限或会被 Tetra 视作已损坏的值返回 `null`。省略则保留转换或复制后的耐久。这里不执行工作台的材料消耗或配方解锁判定。
+- 批量生成时，在一次技能内复用 `recipe`，每次调用 `recipe.build()`，不要复制同一个结果。物品池、散布和技能触发由整合包脚本决定。
+
 ```js
 TetraJSUtils.isModularItem(item)
 TetraJSUtils.stackIsTetraMaterial(stack)

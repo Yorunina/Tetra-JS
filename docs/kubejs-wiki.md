@@ -659,7 +659,9 @@ TetraJSEvents.energyExhaust(event => {
 
 ### 温度
 
-大约每秒一次，发生在算出 target 之后、回血 / 把温度交给能量系统之前。
+`temperatureUpdate` 大约每秒触发一次，发生在算出 target 之后、回血 / 把温度交给能量系统之前。
+
+`config/tetrajs-common.toml` 中的 `EnableTemperatureHealing` 默认是 `true`，保留 TetraWear 的额外饱食回血。设为 `false` 时只停用这次回血和对应的食物消耗，不影响温度事件、冷热惩罚、原版自然回复或其他治疗。联机以服务端配置为准。
 
 ```js
 TetraJSEvents.temperatureUpdate(event => {

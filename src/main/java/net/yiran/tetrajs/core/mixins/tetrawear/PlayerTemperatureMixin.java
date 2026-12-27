@@ -2,6 +2,7 @@ package net.yiran.tetrajs.core.mixins.tetrawear;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.yiran.tetrajs.Config;
 import net.yiran.tetrajs.compat.tetrawear.TemperaturePenaltyAccess;
 import net.yiran.tetrajs.kubejs.events.TemperatureUpdateEventJS;
 import net.yiran.tetrajs.kubejs.events.TetraJSEvents;
@@ -53,6 +54,13 @@ public class PlayerTemperatureMixin implements TemperaturePenaltyAccess {
         TetraJSEvents.TemperatureUpdate.post(event);
         this.target = event.getTarget();
         this.tetrajs$setPenaltyOverride(parsePenalty(event.getPenalty()), event.isPenaltyModified());
+    }
+
+    @Inject(method = "generateHealth(Lnet/minecraft/world/entity/player/Player;)V", at = @At("HEAD"), cancellable = true)
+    private void tetrajs$checkTemperatureHealing(Player player, CallbackInfo ci) {
+        if (!Config.EnableTemperatureHealing.get()) {
+            ci.cancel();
+        }
     }
 
     @Override

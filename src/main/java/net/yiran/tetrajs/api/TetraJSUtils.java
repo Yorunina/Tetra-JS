@@ -17,6 +17,7 @@ import se.mickelus.tetra.data.DataManager;
 import se.mickelus.tetra.items.modular.IModularItem;
 import se.mickelus.tetra.module.ItemModule;
 import se.mickelus.tetra.module.ItemModuleMajor;
+import se.mickelus.tetra.module.ModuleRegistry;
 import se.mickelus.tetra.module.schematic.OutcomeMaterial;
 
 public class TetraJSUtils {
@@ -48,6 +49,27 @@ public class TetraJSUtils {
     @Info("创建带指定零级改进的工具，自动选择兼容主模块，失败返回 null")
     public ItemStack createTool(ItemStack source, String improvement) {
         return tool(source).improve(improvement).build();
+    }
+
+    @Nullable
+    @Info("在工具副本上替换同槽模块并施加改进，变体、改进或完整度不合法时返回 null")
+    public ItemStack createToolWithModule(ItemStack source, ResourceLocation moduleId, String variant,
+                                          String improvement, int level) {
+        ItemModule module = ModuleRegistry.instance.getModule(moduleId);
+        if (module == null || variant == null || variant.isBlank()) return null;
+        ItemStack template = tool(source).build();
+        if (template == null || !(template.getItem() instanceof IModularItem item)) return null;
+        String slot = module.getSlot();
+        ItemModule current = item.getModuleFromSlot(template, slot);
+        if (current == null) return null;
+        current.removeModule(template);
+        module.addModule(template, variant, null);
+
+        ItemStack stack = tool(template).improveAt(slot, improvement, level).build();
+        if (stack == null || IModularItem.getIntegrityCost(stack) > IModularItem.getIntegrityGain(stack)) return null;
+        // Tetra can return a default variant for an unknown key.
+        var applied = module.getVariantData(stack);
+        return applied != null && variant.equals(applied.key) ? stack : null;
     }
 
     @Info("获取改进等级,不存在则返回-1")
